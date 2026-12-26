@@ -1,0 +1,62 @@
+#!/system/bin/sh
+
+MODDIR=$(cd "$(dirname "$0")" && pwd)
+. "$MODDIR/common.sh"
+
+ensure_data_dir || { echo "error: cannot create data directory"; exit 1; }
+ensure_default_config || { echo "error: cannot create config"; exit 1; }
+
+cmd="${1:-get}"
+case "$cmd" in
+  get)
+    eval_schedule || true
+    load_state
+    cur=$(get_current_vibrate 2>/dev/null || echo unknown)
+    next=$(next_change_hm)
+    printf 'enabled=%s\nstart=%s\nend=%s\nactive=%s\nvibrate_on=%s\nnext_change=%s\n' \
+      "$CFG_ENABLED" "$CFG_START" "$CFG_END" "$ST_ACTIVE" "$cur" "$next"
+    ;;
+  set)
+    if [ "$#" -ne 4 ]; then
+      echo "error: usage: vibctl set <enabled> <start> <end>"
+      exit 1
+    fi
+    enabled="$2"
+    start="$3"
+    end="$4"
+    case "$enabled" in
+      0|1) ;;
+      *) echo "error: enabled must be 0 or 1"; exit 1 ;;
+    esac
+    if ! valid_time "$start"; then
+      echo "error: invalid start time (use HH:MM)"
+      exit 1
+    fi
+    if ! valid_time "$end"; then
+      echo "error: invalid end time (use HH:MM)"
+      exit 1
+    fi
+    if ! save_config "$enabled" "$start" "$end"; then
+      echo "error: cannot save config"
+      exit 1
+    fi
+    if apply_state; then
+      echo "ok"
+    else
+      echo "error: config saved but vibration setting could not be applied yet"
+      exit 1
+    fi
+    ;;
+  apply)
+    if apply_state; then
+      echo "ok"
+    else
+      echo "error: could not apply vibration setting"
+      exit 1
+    fi
+    ;;
+  *)
+    echo "usage: vibctl get | set <enabled> <start> <end> | apply"
+    exit 1
+    ;;
+esac

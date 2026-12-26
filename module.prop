@@ -1,0 +1,6 @@
+id=vibschedule
+name=Vibration Schedule
+version=v1.0.0
+versionCode=1
+author=MiguVT
+description=Schedule Android vibration off/on with a simple WebUI
