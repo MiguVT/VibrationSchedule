@@ -2,205 +2,904 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eae7df" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#11110f" media="(prefers-color-scheme: dark)">
   <title>Vibration Schedule</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%231b1a17'/%3E%3Crect x='4' y='10' width='2.5' height='8' rx='1.25' fill='%23fffaf5'/%3E%3Crect x='8.5' y='6' width='2.5' height='16' rx='1.25' fill='%23fffaf5'/%3E%3Crect x='13' y='4' width='2.5' height='20' rx='1.25' fill='%23ff7a4d'/%3E%3Crect x='17.5' y='8' width='2.5' height='12' rx='1.25' fill='%23fffaf5'/%3E%3Crect x='22' y='11' width='2.5' height='6' rx='1.25' fill='%23fffaf5'/%3E%3C/svg%3E">
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #f4f4f2;
-      --card: #ffffff;
-      --text: #1d1d1f;
-      --muted: #66666e;
-      --line: #d8d8dc;
-      --accent: #2f6fed;
-      --danger: #c0392b;
+      color-scheme: light;
+      --bg: #eae7df;
+      --surface: #f9f7f2;
+      --field: #f0ede6;
+      --ink: #1b1a17;
+      --ink-2: #504c45;
+      --ink-3: #6c675e;
+      --line: #d6d1c8;
+      --line-strong: #8b857b;
+      --track: #dcd7cd;
+      --accent: #b33c16;
+      --accent-hover: #98300e;
+      --accent-contrast: #fffaf5;
+      --ring: rgba(179, 60, 22, .22);
+      --danger: #a52a1f;
+      --success: #2d6a4a;
+      --disabled-bg: #dedad1;
+      --disabled-ink: #767067;
+      --switch-off: #8b857b;
+      --switch-off-hover: #7c766d;
+      --knob: #fbfaf7;
+      --panel-shadow: 0 1px 0 rgba(27, 26, 23, .04), 0 24px 48px -28px rgba(27, 26, 23, .28);
+      --ease: cubic-bezier(.2, .8, .2, 1);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #111214;
-        --card: #1b1c1f;
-        --text: #f1f1f3;
-        --muted: #a0a0a8;
-        --line: #303238;
-        --accent: #7aa2ff;
-        --danger: #ff7b6b;
+        color-scheme: dark;
+        --bg: #11110f;
+        --surface: #1a1917;
+        --field: #22201d;
+        --ink: #f3f0e9;
+        --ink-2: #c4beb3;
+        --ink-3: #999286;
+        --line: #2c2a26;
+        --line-strong: #777168;
+        --track: #322f2a;
+        --accent: #ff7a4d;
+        --accent-hover: #ff9069;
+        --accent-contrast: #1d0f0a;
+        --ring: rgba(255, 122, 77, .28);
+        --danger: #ff8a80;
+        --success: #7fd1a4;
+        --disabled-bg: #2a2824;
+        --disabled-ink: #938c81;
+        --switch-off: #716b61;
+        --switch-off-hover: #827b70;
+        --knob: #f7f3ec;
+        --panel-shadow: 0 1px 0 rgba(255, 255, 255, .035), 0 28px 56px -28px rgba(0, 0, 0, .85);
       }
     }
+
     * { box-sizing: border-box; }
+    html {
+      background: var(--bg);
+      scrollbar-color: var(--line-strong) var(--bg);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
     body {
       margin: 0;
-      padding: 24px 16px;
+      min-height: 100vh;
       background: var(--bg);
-      color: var(--text);
-      font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      caret-color: var(--accent);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
-    main {
-      max-width: 460px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 22px;
+    ::selection { background: var(--accent); color: var(--accent-contrast); }
+    h1, h2, p { margin: 0; }
+    button, input { font: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: min(100% - 40px, 520px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin-inline: auto;
+      padding: 20px 0 32px;
     }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p { margin: 0; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .row {
+    .top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 16px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mark {
+      display: block;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      color: var(--ink);
+    }
+    .mark .accent { fill: var(--accent); }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -.012em;
+    }
+    .preview-tag {
+      flex: none;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-areas: "overview" "panel" "meta";
+      padding-top: 44px;
+    }
+    .overview { grid-area: overview; min-width: 0; }
+    .state-title {
+      font-size: 40px;
+      font-weight: 650;
+      line-height: 1.05;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .state-detail {
+      max-width: 34ch;
+      margin-top: 12px;
+      color: var(--ink-2);
+      font-size: 16.5px;
+      line-height: 1.45;
+      text-wrap: pretty;
+    }
+
+    .timeline { margin-top: 36px; }
+    .timeline-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .timeline-range {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -.005em;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend-dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: background-color .2s var(--ease);
+    }
+    .timeline.is-paused .legend-dot { background: var(--line-strong); }
+    .timeline.is-paused .timeline-range { color: var(--ink-2); font-weight: 550; }
+    .timeline-duration {
+      color: var(--ink-3);
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .track-wrap { position: relative; padding: 7px 0; }
+    .track {
+      position: relative;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--track);
+    }
+    .off-seg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      opacity: 0;
+      background: var(--accent);
+    }
+    .timeline.is-animated .off-seg {
+      transition: left .24s var(--ease), width .24s var(--ease), opacity .18s linear;
+    }
+    .now {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 50%;
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 2px;
+      background: var(--ink);
+      box-shadow: 0 0 0 2px var(--bg);
+      pointer-events: none;
+    }
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 9px;
+      color: var(--ink-3);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: .01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta {
+      grid-area: meta;
+      min-height: 1.4em;
+      margin: 10px 0 0;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel {
+      grid-area: panel;
+      min-width: 0;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
       border-bottom: 1px solid var(--line);
     }
+    .row-label {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+    }
+
+    .switch {
+      position: relative;
+      flex: none;
+      width: 56px;
+      height: 32px;
+      padding: 3px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--switch-off);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .18s var(--ease);
+    }
+    .switch::after { content: ""; position: absolute; inset: -6px; }
+    .knob {
+      display: block;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--knob);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .08);
+      transition: transform .2s var(--ease), width .15s var(--ease);
+    }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] .knob { transform: translateX(24px); }
+    .switch:active .knob { width: 29px; }
+    .switch[aria-checked="true"]:active .knob { transform: translateX(21px); }
+    .switch:disabled { opacity: .45; cursor: not-allowed; }
+
     .times {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 12px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--line);
+      padding-top: 22px;
     }
-    label.field { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+    .field { display: grid; gap: 8px; min-width: 0; }
+    .field-label {
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
     input[type="time"] {
+      display: block;
       width: 100%;
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--text);
+      min-width: 0;
+      height: 58px;
+      padding: 0 10px 0 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--field);
+      color: var(--ink);
       font: inherit;
-    }
-    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
-    button {
-      margin-top: 18px;
-      width: 100%;
-      padding: 12px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      font: 600 16px/1 system-ui, sans-serif;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s linear;
     }
-    button:disabled { opacity: 0.6; cursor: default; }
-    .status { margin-top: 16px; font-size: 15px; }
-    .system { margin-top: 4px; color: var(--muted); font-size: 13px; }
-    .message { margin-top: 12px; min-height: 20px; font-size: 14px; color: var(--muted); }
-    .message.error { color: var(--danger); }
+    input[type="time"]::-webkit-calendar-picker-indicator { opacity: .72; cursor: pointer; }
+    input[type="time"]:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+    input[type="time"]:disabled { opacity: .5; cursor: not-allowed; }
+
+    .save {
+      display: block;
+      width: 100%;
+      height: 52px;
+      margin-top: 24px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -.005em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .15s var(--ease), transform .1s var(--ease);
+    }
+    .save:active:not(:disabled) { transform: translateY(1px); }
+    .save:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-ink);
+      cursor: not-allowed;
+    }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 20px;
+      margin-top: 12px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .notice:not(:empty)::before {
+      content: "";
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .notice[data-tone="error"] { color: var(--danger); }
+    .notice[data-tone="ok"] { color: var(--success); }
+
+    .preview-note {
+      max-width: 52ch;
+      margin-top: 28px;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    @media (hover: hover) {
+      .switch[aria-checked="false"]:hover:not(:disabled) { background: var(--switch-off-hover); }
+      .switch[aria-checked="true"]:hover:not(:disabled) { background: var(--accent-hover); }
+      input[type="time"]:hover:not(:disabled) { border-color: var(--ink-3); }
+      .save:hover:not(:disabled) { background: var(--accent-hover); }
+    }
+
+    @media (min-width: 900px) {
+      .shell {
+        width: min(100% - 64px, 960px);
+        padding: 36px 0 56px;
+      }
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 380px;
+        grid-template-areas: "overview panel" "meta panel";
+        column-gap: clamp(48px, 7vw, 88px);
+        row-gap: 40px;
+        align-items: start;
+        padding-top: clamp(56px, 10vh, 104px);
+      }
+      .state-title {
+        font-size: 52px;
+        letter-spacing: -.038em;
+      }
+      .state-detail { margin-top: 14px; font-size: 17px; }
+      .timeline { margin-top: 52px; }
+      .meta { align-self: start; margin-top: 0; }
+      .panel {
+        align-self: start;
+        margin-top: 0;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: var(--panel-shadow);
+      }
+    }
+
+    @media (max-width: 340px) {
+      .times { gap: 10px; }
+      input[type="time"] {
+        padding: 0 8px 0 10px;
+        font-size: 17px;
+      }
+      .save { margin-top: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-<main>
-  <h1>Vibration Schedule</h1>
-  <p class="muted">Turn vibration off during a daily window and restore it after.</p>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="4" y="10" width="2.5" height="8" rx="1.25" fill="currentColor"/>
+        <rect x="8.5" y="6" width="2.5" height="16" rx="1.25" fill="currentColor"/>
+        <rect class="accent" x="13" y="4" width="2.5" height="20" rx="1.25"/>
+        <rect x="17.5" y="8" width="2.5" height="12" rx="1.25" fill="currentColor"/>
+        <rect x="22" y="11" width="2.5" height="6" rx="1.25" fill="currentColor"/>
+      </svg>
+      <h1>Vibration Schedule</h1>
+    </div>
+    <!-- preview-tag -->
+  </header>
 
-  <label class="row">
-    <span>Enable schedule</span>
-    <input id="enabled" type="checkbox" checked>
-  </label>
+  <main class="layout">
+    <section class="overview" aria-labelledby="state-title">
+      <div class="status" aria-live="polite" aria-atomic="true">
+        <h2 class="state-title" id="state-title">Reading schedule…</h2>
+        <p class="state-detail" id="state-detail">Checking the current state.</p>
+      </div>
 
-  <div class="times">
-    <label class="field">Off at
-      <input id="start" type="time" value="22:00" required>
-    </label>
-    <label class="field">On at
-      <input id="end" type="time" value="08:00" required>
-    </label>
-  </div>
-  <p class="muted">If the off time is later than the on time, the window crosses midnight.</p>
+      <div class="timeline is-paused" id="timeline">
+        <div class="timeline-head">
+          <span class="timeline-range">
+            <span class="legend-dot" aria-hidden="true"></span>
+            <span id="window-range">No schedule loaded</span>
+          </span>
+          <span class="timeline-duration" id="window-duration"></span>
+        </div>
+        <div class="track-wrap">
+          <div class="track" id="track" role="img" aria-label="No schedule loaded">
+            <span class="off-seg" id="off-a"></span>
+            <span class="off-seg" id="off-b"></span>
+          </div>
+          <span class="now" id="now-marker" aria-hidden="true" title="Current time"></span>
+        </div>
+        <div class="ticks" aria-hidden="true">
+          <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+        </div>
+      </div>
+    </section>
 
-  <button id="save" type="button">Save</button>
-  <p id="status" class="status"></p>
-  <p id="system" class="system"></p>
-  <p id="message" class="message"></p>
-</main>
+    <p class="meta" id="system"></p>
 
+    <section class="panel" id="panel" aria-label="Schedule settings">
+      <div class="toggle-row">
+        <span class="row-label" id="schedule-label">Daily schedule</span>
+        <button class="switch" id="enabled" type="button" role="switch" aria-checked="true" aria-labelledby="schedule-label" disabled>
+          <span class="knob"></span>
+        </button>
+      </div>
+
+      <div class="times">
+        <label class="field">
+          <span class="field-label">Off at</span>
+          <input id="start" type="time" value="22:00" required disabled>
+        </label>
+        <label class="field">
+          <span class="field-label">On at</span>
+          <input id="end" type="time" value="08:00" required disabled>
+        </label>
+      </div>
+
+      <button class="save" id="save" type="button" disabled>Save changes</button>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <!-- preview-note -->
+</div>
+
+<!-- preview-script -->
 <script>
-const MODDIR = "/data/adb/modules/vibschedule";
-const $ = (id) => document.getElementById(id);
+(function () {
+  "use strict";
 
-function shell(cmd) {
-  return ksu.exec(cmd) || "";
-}
+  const MODDIR = "/data/adb/modules/vibschedule";
+  const TIME_RE = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
-function parseData(text) {
-  const data = {};
-  for (const line of text.split(/\r?\n/)) {
-    const i = line.indexOf("=");
-    if (i > 0) data[line.slice(0, i)] = line.slice(i + 1);
-  }
-  return data;
-}
+  const el = {
+    title: document.getElementById("state-title"),
+    detail: document.getElementById("state-detail"),
+    timeline: document.getElementById("timeline"),
+    range: document.getElementById("window-range"),
+    duration: document.getElementById("window-duration"),
+    track: document.getElementById("track"),
+    offA: document.getElementById("off-a"),
+    offB: document.getElementById("off-b"),
+    now: document.getElementById("now-marker"),
+    meta: document.getElementById("system"),
+    panel: document.getElementById("panel"),
+    toggle: document.getElementById("enabled"),
+    start: document.getElementById("start"),
+    end: document.getElementById("end"),
+    save: document.getElementById("save"),
+    notice: document.getElementById("notice")
+  };
 
-function setMessage(text, isError) {
-  const el = $("message");
-  el.textContent = text || "";
-  el.className = isError ? "message error" : "message";
-}
+  // mode: loading | live | offline | error
+  const state = {
+    mode: "loading",
+    busy: false,
+    data: null,
+    saved: { enabled: true, start: "22:00", end: "08:00" },
+    justSaved: false,
+    notice: null
+  };
 
-function refresh() {
-  const out = shell(MODDIR + "/vibctl get");
-  if (!out.trim()) {
-    $("status").textContent = "Could not read module status.";
-    $("system").textContent = "";
-    return;
-  }
-  const data = parseData(out);
-  $("enabled").checked = data.enabled === "1";
-  if (data.start) $("start").value = data.start;
-  if (data.end) $("end").value = data.end;
-
-  let status;
-  if (data.enabled !== "1") {
-    status = "Schedule is disabled.";
-  } else if (data.active === "1") {
-    status = "Vibration is off until " + data.end + ".";
-    if (data.next_change) status += " Next change at " + data.next_change + ".";
-  } else {
-    status = "Vibration is on.";
-    if (data.next_change) status += " Next change at " + data.next_change + ".";
-  }
-  $("status").textContent = status;
-  $("system").textContent = "System vibrate_on: " + (data.vibrate_on || "unknown");
-}
-
-function save() {
-  const enabled = $("enabled").checked ? "1" : "0";
-  const start = $("start").value;
-  const end = $("end").value;
-  const timePattern = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
-
-  if (!timePattern.test(start) || !timePattern.test(end)) {
-    setMessage("Enter valid times as HH:MM.", true);
-    return;
+  function hasShell() {
+    return typeof window.ksu !== "undefined" &&
+      window.ksu !== null &&
+      typeof window.ksu.exec === "function";
   }
 
-  const button = $("save");
-  button.disabled = true;
-  try {
-    const out = shell(MODDIR + "/vibctl set " + enabled + " " + start + " " + end).trim();
-    if (out === "ok") {
-      setMessage("Saved.", false);
-      refresh();
-    } else {
-      setMessage(out || "Failed to save.", true);
+  function shell(cmd) {
+    return String(window.ksu.exec(cmd) || "");
+  }
+
+  function parseData(text) {
+    const data = {};
+    for (const line of text.split(/\r?\n/)) {
+      const i = line.indexOf("=");
+      if (i > 0) data[line.slice(0, i)] = line.slice(i + 1);
     }
-  } finally {
-    button.disabled = false;
+    return data;
   }
-}
 
-function init() {
-  if (typeof ksu === "undefined") {
-    $("status").textContent = "Open this page from BakaSU Manager WebUI.";
-    $("save").disabled = true;
-    return;
+  function toMinutes(value) {
+    return parseInt(value.slice(0, 2), 10) * 60 + parseInt(value.slice(3, 5), 10);
   }
-  $("save").addEventListener("click", save);
-  refresh();
-}
 
-document.addEventListener("DOMContentLoaded", init);
+  function formatDuration(minutes) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    if (h === 0) return m + " min";
+    if (m === 0) return h + " h";
+    return h + " h " + m + " min";
+  }
+
+  function readDraft() {
+    const enabled = el.toggle.getAttribute("aria-checked") === "true";
+    const start = el.start.value;
+    const end = el.end.value;
+    const timesOk = TIME_RE.test(start) && TIME_RE.test(end);
+    return {
+      enabled: enabled,
+      start: start,
+      end: end,
+      timesOk: timesOk,
+      equal: timesOk && start === end,
+      valid: timesOk && start !== end
+    };
+  }
+
+  function isDirty() {
+    const d = readDraft();
+    const s = state.saved;
+    return d.enabled !== s.enabled || d.start !== s.start || d.end !== s.end;
+  }
+
+  function renderStatus() {
+    let title;
+    let detail;
+    const d = state.data;
+
+    if (state.mode === "loading") {
+      title = "Reading schedule…";
+      detail = "Checking the current state.";
+    } else if (state.mode === "offline") {
+      title = "Open this in BakaSU Manager";
+      detail = "This page needs the module WebUI to change Android's vibration setting.";
+    } else if (state.mode === "error") {
+      title = "Can't read the schedule";
+      detail = "Check that the module is installed, then reopen this WebUI.";
+    } else if (d.enabled !== "1") {
+      title = "Schedule is off";
+      if (d.vibrate_on === "0") detail = "Android vibration is off.";
+      else if (d.vibrate_on === "1") detail = "Android vibration is on and won't change automatically.";
+      else detail = "Vibration follows your device setting.";
+    } else if (d.active === "1") {
+      if (d.vibrate_on === "1") {
+        title = "Quiet hours are active";
+        detail = "Android vibration is on right now.";
+      } else {
+        title = "Vibration is off";
+        detail = d.end ? "Turns back on at " + d.end + "." : "Quiet hours are active.";
+      }
+    } else if (d.vibrate_on === "0") {
+      title = "Vibration is off";
+      detail = d.next_change ? "Quiet hours start at " + d.next_change + "." : "Android vibration is off.";
+    } else {
+      title = "Vibration is on";
+      if (d.next_change) detail = "Turns off at " + d.next_change + ".";
+      else if (d.start === d.end) detail = "Off and on times match, so nothing changes.";
+      else detail = "No quiet hours are scheduled.";
+    }
+
+    el.title.textContent = title;
+    el.detail.textContent = detail;
+  }
+
+  function placeSegment(node, from, to) {
+    if (from === null) {
+      node.style.opacity = "0";
+      node.style.width = "0%";
+      node.style.left = "0%";
+      return;
+    }
+    node.style.left = (from / 1440 * 100) + "%";
+    node.style.width = ((to - from) / 1440 * 100) + "%";
+    node.style.opacity = "1";
+  }
+
+  function renderTimeline() {
+    const d = readDraft();
+    let range;
+    let duration = "";
+    let label;
+    let segments = [];
+
+    if (state.mode !== "live") {
+      range = "No schedule loaded";
+      label = "No schedule loaded.";
+    } else if (!d.timesOk) {
+      range = "Set both times";
+      label = "Set both times to preview the schedule.";
+    } else if (d.equal) {
+      range = "No quiet hours";
+      label = "Off and on times match. No quiet hours.";
+    } else if (!d.enabled) {
+      range = "Schedule paused";
+      label = "Schedule is paused. " + d.start + " to " + d.end + " would be quiet hours.";
+    } else {
+      const start = toMinutes(d.start);
+      const end = toMinutes(d.end);
+      const total = (end - start + 1440) % 1440;
+      range = "Off " + d.start + " to " + d.end;
+      duration = formatDuration(total) + " off";
+      label = "Quiet hours from " + d.start + " to " + d.end + ", " +
+        formatDuration(total) + " off" + (start > end ? ", crossing midnight." : ".");
+      segments = start < end
+        ? [[start, end], null]
+        : [[start, 1440], [0, end]];
+    }
+
+    el.range.textContent = range;
+    el.duration.textContent = duration;
+    el.track.setAttribute("aria-label", label);
+    const first = segments.length ? segments[0] : null;
+    const second = segments.length > 1 ? segments[1] : null;
+    el.timeline.classList.toggle("is-paused", segments.length === 0);
+    placeSegment(el.offA, first ? first[0] : null, first ? first[1] : 0);
+    placeSegment(el.offB, second ? second[0] : null, second ? second[1] : 0);
+  }
+
+  function renderMeta() {
+    if (state.mode === "live" && state.data) {
+      el.meta.textContent = "Android vibrate_on: " + (state.data.vibrate_on || "unknown");
+    } else {
+      el.meta.textContent = "";
+    }
+  }
+
+  function renderControls() {
+    const live = state.mode === "live";
+    const d = readDraft();
+    const dirty = live && isDirty();
+    const startBad = dirty && (!TIME_RE.test(d.start) || d.equal);
+    const endBad = dirty && (!TIME_RE.test(d.end) || d.equal);
+
+    el.toggle.disabled = !live || state.busy;
+    el.start.disabled = !live || state.busy;
+    el.end.disabled = !live || state.busy;
+    el.start.setAttribute("aria-invalid", String(startBad));
+    el.end.setAttribute("aria-invalid", String(endBad));
+    el.panel.setAttribute("aria-busy", String(state.busy));
+    el.save.disabled = !live || state.busy || !dirty || !d.valid;
+    el.save.textContent = state.busy ? "Saving…" : "Save changes";
+  }
+
+  function renderNotice() {
+    let text = "";
+    let tone = "";
+
+    if (state.mode === "live" && !state.busy) {
+      if (state.notice) {
+        text = state.notice.text;
+        tone = state.notice.tone;
+      } else {
+        const d = readDraft();
+        const dirty = isDirty();
+        if (dirty && !d.timesOk) {
+          text = "Set both times to continue.";
+          tone = "error";
+        } else if (dirty && d.equal) {
+          text = "Off and on times match. Choose two different times.";
+          tone = "error";
+        } else if (dirty) {
+          text = "Unsaved changes";
+        } else if (state.justSaved) {
+          text = "Saved";
+          tone = "ok";
+        }
+      }
+    }
+
+    el.notice.textContent = text;
+    el.notice.dataset.tone = tone;
+  }
+
+  function renderAll() {
+    renderStatus();
+    renderTimeline();
+    renderMeta();
+    renderControls();
+    renderNotice();
+  }
+
+  function loadState() {
+    let out;
+    try {
+      out = shell(MODDIR + "/vibctl get");
+    } catch (e) {
+      return false;
+    }
+    if (!out.trim()) return false;
+
+    const data = parseData(out);
+    if ((data.enabled !== "0" && data.enabled !== "1") ||
+        !TIME_RE.test(data.start || "") ||
+        !TIME_RE.test(data.end || "")) {
+      return false;
+    }
+
+    state.data = data;
+    state.saved = {
+      enabled: data.enabled === "1",
+      start: data.start,
+      end: data.end
+    };
+    state.mode = "live";
+    el.toggle.setAttribute("aria-checked", String(state.saved.enabled));
+    el.start.value = state.saved.start;
+    el.end.value = state.saved.end;
+    return true;
+  }
+
+  function onEdit() {
+    if (state.mode !== "live" || state.busy) return;
+    state.justSaved = false;
+    state.notice = null;
+    renderAll();
+  }
+
+  function save() {
+    if (state.mode !== "live" || state.busy) return;
+
+    const d = readDraft();
+    if (!d.valid || !isDirty()) return;
+
+    state.busy = true;
+    state.justSaved = false;
+    state.notice = null;
+    renderAll();
+
+    let out = "";
+    try {
+      out = shell(MODDIR + "/vibctl set " + (d.enabled ? "1" : "0") + " " + d.start + " " + d.end).trim();
+    } catch (e) {
+      out = "";
+    }
+
+    if (out === "ok") {
+      const loaded = loadState();
+      state.busy = false;
+      if (loaded) {
+        state.justSaved = true;
+      } else {
+        state.mode = "error";
+        state.data = null;
+      }
+      renderAll();
+      return;
+    }
+
+    state.busy = false;
+    if (out.indexOf("config saved") !== -1) {
+      loadState();
+      state.notice = {
+        text: "Schedule saved, but Android hasn't applied the vibration change yet. It will retry shortly.",
+        tone: "error"
+      };
+    } else if (out) {
+      state.notice = {
+        text: "Couldn't save the schedule. Check that the module is installed and try again.",
+        tone: "error"
+      };
+    } else {
+      state.notice = {
+        text: "Couldn't save the schedule. Reopen this WebUI and try again.",
+        tone: "error"
+      };
+    }
+    renderAll();
+  }
+
+  function updateNow() {
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    el.now.style.left = (minutes / 1440 * 100) + "%";
+  }
+
+  function scheduleNowUpdate() {
+    updateNow();
+    const delay = 60000 - (Date.now() % 60000) + 50;
+    window.setTimeout(scheduleNowUpdate, delay);
+  }
+
+  function bindEvents() {
+    el.toggle.addEventListener("click", function () {
+      if (state.mode !== "live" || state.busy) return;
+      const next = el.toggle.getAttribute("aria-checked") !== "true";
+      el.toggle.setAttribute("aria-checked", String(next));
+      onEdit();
+    });
+    el.start.addEventListener("input", onEdit);
+    el.end.addEventListener("input", onEdit);
+    el.save.addEventListener("click", save);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) updateNow();
+    });
+  }
+
+  function init() {
+    bindEvents();
+    if (!hasShell()) {
+      state.mode = "offline";
+      renderAll();
+      return;
+    }
+    if (!loadState()) {
+      state.mode = "error";
+      state.data = null;
+      renderAll();
+      return;
+    }
+    renderAll();
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        el.timeline.classList.add("is-animated");
+      });
+    });
+    scheduleNowUpdate();
+  }
+
+  init();
+})();
 </script>
 </body>
 </html>

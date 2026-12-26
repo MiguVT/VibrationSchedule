@@ -35,5 +35,6 @@ If the schedule is disabled or the module is removed while vibration is off, the
 - `service.sh`: module boot script.
 - `uninstall.sh`: restores vibration and removes data on module removal.
 - `webroot/index.html`: WebUI.
+- `docs/`: browser preview generated from the WebUI with `./build-preview.sh`.
 
 State and config live in `/data/adb/vibschedule`.
