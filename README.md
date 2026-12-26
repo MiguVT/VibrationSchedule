@@ -10,8 +10,8 @@ A background script checks the schedule with `sleep` capped at 5 minutes and wak
 
 ## Install
 
-1. Download `vibschedule-v1.0.0.zip` from Releases, or build it with `./build.sh`.
-2. Install it in BakaSU Manager and reboot.
+1. Run `./build.sh` to create `dist/vibschedule-v1.0.0.zip`.
+2. Install the zip in BakaSU Manager and reboot.
 3. Open the module WebUI from BakaSU Manager.
 
 WebUI preview (simulated in the browser): https://miguvt.github.io/VibrationSchedule/
