@@ -14,6 +14,8 @@ A background script checks the schedule with `sleep` capped at 5 minutes and wak
 2. Install it in BakaSU Manager and reboot.
 3. Open the module WebUI from BakaSU Manager.
 
+WebUI preview (simulated in the browser): https://miguvt.github.io/VibrationSchedule/
+
 ## WebUI
 
 - Toggle the schedule on or off.

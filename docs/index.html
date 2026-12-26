@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibration Schedule</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f4f2;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #66666e;
+      --line: #d8d8dc;
+      --accent: #2f6fed;
+      --danger: #c0392b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111214;
+        --card: #1b1c1f;
+        --text: #f1f1f3;
+        --muted: #a0a0a8;
+        --line: #303238;
+        --accent: #7aa2ff;
+        --danger: #ff7b6b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    label.field { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+    input[type="time"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+    button {
+      margin-top: 18px;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font: 600 16px/1 system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: default; }
+    .status { margin-top: 16px; font-size: 15px; }
+    .system { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .message { margin-top: 12px; min-height: 20px; font-size: 14px; color: var(--muted); }
+    .message.error { color: var(--danger); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Vibration Schedule</h1>
+  <p class="muted">Turn vibration off during a daily window and restore it after.</p>
+  <p class="muted">Preview mode: changes are simulated in your browser.</p>
+
+  <label class="row">
+    <span>Enable schedule</span>
+    <input id="enabled" type="checkbox" checked>
+  </label>
+
+  <div class="times">
+    <label class="field">Off at
+      <input id="start" type="time" value="22:00" required>
+    </label>
+    <label class="field">On at
+      <input id="end" type="time" value="08:00" required>
+    </label>
+  </div>
+  <p class="muted">If the off time is later than the on time, the window crosses midnight.</p>
+
+  <button id="save" type="button">Save</button>
+  <p id="status" class="status"></p>
+  <p id="system" class="system"></p>
+  <p id="message" class="message"></p>
+</main>
+
+<script>
+(function () {
+  const KEY = "vibschedule-preview";
+  const defaults = { enabled: 1, start: "22:00", end: "08:00", restore: 1 };
+
+  function load() {
+    try {
+      return Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || "{}"));
+    } catch (e) {
+      return Object.assign({}, defaults);
+    }
+  }
+
+  function persist(cfg) {
+    localStorage.setItem(KEY, JSON.stringify(cfg));
+  }
+
+  function toMin(t) {
+    const parts = t.split(":");
+    return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }
+
+  function evaluate(cfg) {
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const start = toMin(cfg.start);
+    const end = toMin(cfg.end);
+    let windowOn = false;
+    if (cfg.enabled === 1 && start !== end) {
+      if (start < end) {
+        windowOn = nowMin >= start && nowMin < end;
+      } else {
+        windowOn = nowMin >= start || nowMin < end;
+      }
+    }
+    const active = windowOn ? 1 : 0;
+    let next = "";
+    if (cfg.enabled === 1 && start !== end) {
+      next = windowOn ? cfg.end : cfg.start;
+    }
+    return {
+      enabled: cfg.enabled,
+      start: cfg.start,
+      end: cfg.end,
+      active: active,
+      vibrate_on: active ? 0 : cfg.restore,
+      next_change: next
+    };
+  }
+
+  function renderState(cfg) {
+    const st = evaluate(cfg);
+    return [
+      "enabled=" + st.enabled,
+      "start=" + st.start,
+      "end=" + st.end,
+      "active=" + st.active,
+      "vibrate_on=" + st.vibrate_on,
+      "next_change=" + st.next_change
+    ].join("\n");
+  }
+
+  window.ksu = {
+    exec: function (cmd) {
+      const cfg = load();
+      const timePattern = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+      if (cmd.indexOf("vibctl get") !== -1) {
+        return renderState(cfg);
+      }
+      if (cmd.indexOf("vibctl set ") !== -1) {
+        const args = cmd.trim().split(/\s+/).slice(-3);
+        const enabled = parseInt(args[0], 10);
+        const start = args[1];
+        const end = args[2];
+        if ((enabled !== 0 && enabled !== 1) ||
+            !timePattern.test(start) || !timePattern.test(end)) {
+          return "error: invalid input";
+        }
+        const nextCfg = Object.assign({}, cfg, { enabled: enabled, start: start, end: end });
+        persist(nextCfg);
+        return "ok";
+      }
+      if (cmd.indexOf("vibctl apply") !== -1) {
+        return "ok";
+      }
+      return "";
+    }
+  };
+})();
+</script>
+<script>
+const MODDIR = "/data/adb/modules/vibschedule";
+const $ = (id) => document.getElementById(id);
+
+function shell(cmd) {
+  return ksu.exec(cmd) || "";
+}
+
+function parseData(text) {
+  const data = {};
+  for (const line of text.split(/\r?\n/)) {
+    const i = line.indexOf("=");
+    if (i > 0) data[line.slice(0, i)] = line.slice(i + 1);
+  }
+  return data;
+}
+
+function setMessage(text, isError) {
+  const el = $("message");
+  el.textContent = text || "";
+  el.className = isError ? "message error" : "message";
+}
+
+function refresh() {
+  const out = shell(MODDIR + "/vibctl get");
+  if (!out.trim()) {
+    $("status").textContent = "Could not read module status.";
+    $("system").textContent = "";
+    return;
+  }
+  const data = parseData(out);
+  $("enabled").checked = data.enabled === "1";
+  if (data.start) $("start").value = data.start;
+  if (data.end) $("end").value = data.end;
+
+  let status;
+  if (data.enabled !== "1") {
+    status = "Schedule is disabled.";
+  } else if (data.active === "1") {
+    status = "Vibration is off until " + data.end + ".";
+    if (data.next_change) status += " Next change at " + data.next_change + ".";
+  } else {
+    status = "Vibration is on.";
+    if (data.next_change) status += " Next change at " + data.next_change + ".";
+  }
+  $("status").textContent = status;
+  $("system").textContent = "System vibrate_on: " + (data.vibrate_on || "unknown");
+}
+
+function save() {
+  const enabled = $("enabled").checked ? "1" : "0";
+  const start = $("start").value;
+  const end = $("end").value;
+  const timePattern = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+
+  if (!timePattern.test(start) || !timePattern.test(end)) {
+    setMessage("Enter valid times as HH:MM.", true);
+    return;
+  }
+
+  const button = $("save");
+  button.disabled = true;
+  try {
+    const out = shell(MODDIR + "/vibctl set " + enabled + " " + start + " " + end).trim();
+    if (out === "ok") {
+      setMessage("Saved.", false);
+      refresh();
+    } else {
+      setMessage(out || "Failed to save.", true);
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function init() {
+  if (typeof ksu === "undefined") {
+    $("status").textContent = "Open this page from BakaSU Manager WebUI.";
+    $("save").disabled = true;
+    return;
+  }
+  $("save").addEventListener("click", save);
+  refresh();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
