@@ -174,21 +174,17 @@ apply_state() {
   local cur
   ensure_data_dir || return 1
   eval_schedule || return 1
-  cur=$(get_current_vibrate) || return 1
   load_state
   if [ "$IN_WINDOW" = "1" ]; then
     if [ "$ST_ACTIVE" = "0" ]; then
+      cur=$(get_current_vibrate) || return 1
       set_vibrate 0 || return 1
       save_state 1 "$cur" || return 1
-    elif [ "$cur" != "0" ]; then
-      set_vibrate 0 || return 1
     fi
   else
     if [ "$ST_ACTIVE" = "1" ]; then
       set_vibrate "$ST_RESTORE" || return 1
       save_state 0 "$ST_RESTORE" || return 1
-    elif [ "$cur" != "$ST_RESTORE" ]; then
-      save_state 0 "$cur" || return 1
     fi
   fi
 }
@@ -197,7 +193,7 @@ compute_sleep() {
   local start_s end_s target_s rem
   eval_schedule || { printf '%s' 5; return 0; }
   if [ "$CFG_ENABLED" != "1" ] || [ "$START_MIN" = "$END_MIN" ]; then
-    printf '%s' 300
+    printf '%s' 3600
     return 0
   fi
   get_now_seconds || { printf '%s' 5; return 0; }

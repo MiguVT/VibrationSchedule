@@ -6,7 +6,9 @@ KernelSU/BakaSU module that turns vibration off during a daily time window and r
 
 The module sets Android's `Settings.System.VIBRATE_ON` to `0` during the window and restores the previous value when it ends. With `VIBRATE_ON=0`, `VibratorManagerService` ignores vibration requests for all normal usages (calls, notifications, haptics, keyboard, alarms). Accessibility usage remains allowed by Android.
 
-A background script checks the schedule with `sleep` capped at 5 minutes and wakes exactly at the next boundary when it is close. It only writes a setting when the state changes, so CPU use is negligible.
+A background script sleeps up to 5 minutes per check and wakes at the next boundary when it is closer. It only runs `settings` when entering or leaving the window, or when the WebUI saves, so it does not spawn `settings` while idle. When the schedule is disabled it checks once per hour.
+
+The module uses the standard KernelSU/BakaSU layout (`module.prop`, `service.sh`, `webroot`) with no system mounts, so no metamodule is needed.
 
 ## Install
 
