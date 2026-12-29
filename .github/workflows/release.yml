@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout module
+        uses: actions/checkout@v4
+        with:
+          path: module
+
+      - name: Checkout update branch
+        uses: actions/checkout@v4
+        with:
+          ref: update
+          path: update
+
+      - name: Install 7-Zip
+        run: |
+          if ! command -v 7z >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y p7zip-full
+          fi
+
+      - name: Verify version
+        working-directory: module
+        run: |
+          version=$(sed -n 's/^version=//p' module.prop | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match module.prop version v$version" >&2
+            exit 1
+          fi
+
+      - name: Build module
+        working-directory: module
+        run: ./build.sh
+
+      - name: Create release
+        working-directory: module
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version=//p' module.prop | head -n 1)
+          zip_name="vibschedule-$version.zip"
+          zip_path="dist/$zip_name"
+          (cd dist && sha256sum "$zip_name" > "$zip_name.sha256")
+          gh release create "$GITHUB_REF_NAME" "$zip_path" "$zip_path.sha256" \
+            --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Update auto-update metadata
+        working-directory: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version=//p' ../module/module.prop | head -n 1)
+          version_code=$(sed -n 's/^versionCode=//p' ../module/module.prop | head -n 1)
+          cat > updates.json <<EOF
+          {
+            "version": "$version",
+            "versionCode": $version_code,
+            "zipUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/vibschedule-${version}.zip",
+            "changelog": "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/update/changelog.md"
+          }
+          EOF
+          gh release view "$GITHUB_REF_NAME" --json body --jq .body > changelog.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json changelog.md
+          if git diff --cached --quiet; then
+            echo "No metadata changes"
+          else
+            git commit -m "Update metadata for $GITHUB_REF_NAME"
+            git push origin HEAD:update
+          fi
